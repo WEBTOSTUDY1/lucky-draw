@@ -45,7 +45,8 @@ textarea{min-height:200px;height:30vh;resize:vertical}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
 .fall{position:fixed;top:-40px;z-index:1;pointer-events:none;animation:fall linear infinite}
 #fw{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-#fw,#fx,.aur{display:none!important}
+#fx,.aur{display:none!important}
+#fw{display:none;z-index:40}
 #wc{position:relative}
 .fsb{position:absolute;top:12px;right:12px;z-index:5;font:inherit;font-size:.9rem;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
 #wc.full{position:fixed;inset:0;z-index:20;border-radius:0;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;padding:12px;backdrop-filter:none}
@@ -78,7 +79,7 @@ textarea{min-height:200px;height:30vh;resize:vertical}
       <label for="names" style="margin-top:0">รายชื่อ / รางวัล (บรรทัดละ 1 รายการ ใส่ได้ไม่จำกัด)</label>
       <textarea id="names"></textarea>
       <div class="small" id="cnt"></div>
-      <div class="tools row"><button id="shuf">สลับลำดับ</button><button id="clr">ล้าง</button></div>
+      <div class="tools row"><button id="shuf">สลับลำดับ</button><button id="clr">ล้าง</button><button id="snd">เสียง: เปิด</button></div>
       <div class="two">
         <div><label for="num">จำนวนผู้ชนะ</label><input type="number" id="num" min="1" value="1"></div>
         <div><label for="spd">เวลาหมุนต่อรอบ (วินาที)</label><input type="number" id="spd" min="1" max="15" value="5"></div>
@@ -117,6 +118,7 @@ function draw(){
   }
   g.beginPath();g.arc(W/2,W/2,R,0,7);g.strokeStyle='#fff';g.lineWidth=10;g.stroke();
   const p=pointed();$('now').textContent=p>=0?pool[p]:'';
+  if(spinning&&p!==lastP){lastP=p;const t=performance.now();if(t-lastT>45){lastT=t;tick()}}
 }
 function sync(){pool=list();$('cnt').textContent='จำนวนรายชื่อ: '+pool.length.toLocaleString('th-TH');$('num').max=Math.max(1,pool.length);draw()}
 function fx(){
@@ -143,13 +145,13 @@ async function run(){
   const k=Math.max(1,Math.min(all.length,parseInt($('num').value)||1));
   const dur=Math.max(1,Math.min(15,+$('spd').value||5))*1000;
   const fixed=[];
-  spinning=true;$('go').disabled=true;pool=[...all];
+  spinning=true;$('go').disabled=true;pool=[...all];A();
   const winners=[];
   for(let r=0;r<k;r++){
     let idx=fixed[r]?pool.indexOf(fixed[r]):-1;
     if(idx<0)idx=crypto.getRandomValues(new Uint32Array(1))[0]%pool.length;
     await spinTo(idx,r?Math.max(1500,dur*.6):dur);
-    winners.push(pool[idx]);
+    winners.push(pool[idx]);tone(880,0,.25,'triangle',.15);
     if(r<k-1){await new Promise(z=>setTimeout(z,600));pool.splice(idx,1);rot=0;draw()}
   }
   show(winners);
@@ -163,7 +165,7 @@ function show(w){
   $('win').style.display=one?'block':'none';$('win').textContent=w[0];
   const ol=$('wl');ol.style.display=one?'none':'block';ol.innerHTML='';
   if(!one)w.forEach(x=>{const li=document.createElement('li');li.textContent=x;ol.appendChild(li)});
-  $('modal').classList.add('show');for(let i=0;i<6;i++)setTimeout(burst,i*250);
+  $('modal').classList.add('show');celebrate();
 }
 $('go').onclick=run;$('hub').onclick=run;
 $('ok').onclick=()=>$('modal').classList.remove('show');
@@ -177,22 +179,29 @@ $('fs').onclick=()=>tf(!$('wc').classList.contains('full'));
 addEventListener('keydown',e=>{if(e.key==='Escape'&&$('wc').classList.contains('full'))tf(false)});
 document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('wc').classList.contains('full'))tf(false)});
 for(let i=0;i<0;i++){const e=document.createElement('div');e.className='rise';e.textContent='';e.style.left=(5+i*11)+'vw';e.style.fontSize=(26+Math.random()*18)+'px';e.style.animationDuration=(14+Math.random()*10)+'s';e.style.animationDelay=(-Math.random()*20)+'s';$('fx').appendChild(e)}
-const fw=$('fw'),fc=fw.getContext('2d');let FW,FH,stars=[],snow=[],bursts=[];
-function rs(){FW=fw.width=innerWidth;FH=fw.height=innerHeight;stars=Array.from({length:0},()=>({x:Math.random()*FW,y:Math.random()*FH*.8,r:Math.random()*1.6+.3,p:Math.random()*6}));snow=Array.from({length:70},()=>({x:Math.random()*FW,y:Math.random()*FH,r:Math.random()*2.6+1,v:Math.random()*.8+.4,d:Math.random()*6}))}
+const fw=$('fw'),fc=fw.getContext('2d');let FW,FH,bursts=[],run2=false,endAt=0;
+var muted=false,ac=null,lastP=-1,lastT=0;
+function rs(){FW=fw.width=innerWidth;FH=fw.height=innerHeight}
 rs();addEventListener('resize',rs);
-function burst(){const cx=Math.random()*FW,cy=Math.random()*FH*.5+30,h=Math.random()*360,n=64;for(let i=0;i<n;i++){const a=i/n*TAU,s=Math.random()*3+2;bursts.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h:h+Math.random()*50})}}
-
-function loop(t){
- fc.clearRect(0,0,FW,FH);fc.fillStyle='#9ccff2';
- stars.forEach(s=>{fc.globalAlpha=.35+.65*Math.abs(Math.sin(t/900+s.p));fc.beginPath();fc.arc(s.x,s.y,s.r,0,TAU);fc.fill()});
- fc.globalAlpha=.85;
- snow.forEach(f=>{f.y+=f.v;f.x+=Math.sin(t/1200+f.d)*.4;if(f.y>FH){f.y=-5;f.x=Math.random()*FW}fc.beginPath();fc.arc(f.x,f.y,f.r,0,TAU);fc.fill()});
- fc.globalCompositeOperation='source-over';
+function A(){if(muted)return null;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,t,d,type,v){const c=A();if(!c)return;const o=c.createOscillator(),q=c.createGain();o.type=type||'sine';o.frequency.value=f;q.gain.setValueAtTime(v||.15,c.currentTime+t);q.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+d);o.connect(q);q.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+d)}
+function boom(){const c=A();if(!c)return;const len=Math.floor(c.sampleRate*.5),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const s=c.createBufferSource(),f=c.createBiquadFilter(),q=c.createGain();f.type='lowpass';f.frequency.value=700;q.gain.value=.5;s.buffer=b;s.connect(f);f.connect(q);q.connect(c.destination);s.start()}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.18));tone(1047,.55,.7,'triangle',.18)}
+function tick(){tone(900,0,.03,'square',.04)}
+function burst(){const cx=Math.random()*FW*.8+FW*.1,cy=Math.random()*FH*.45+FH*.1,h=Math.random()*360,n=80;
+ for(let i=0;i<n;i++){const a=i/n*TAU,s=Math.random()*4+2;bursts.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h:h+Math.random()*40})}
+ boom()}
+function loop(){
+ fc.clearRect(0,0,FW,FH);
  bursts=bursts.filter(p=>p.l>0);
- bursts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.05;p.l-=.012;fc.globalAlpha=Math.max(0,p.l);fc.fillStyle='hsl('+p.h+',100%,50%)';fc.beginPath();fc.arc(p.x,p.y,2.2,0,TAU);fc.fill()});
- fc.globalCompositeOperation='source-over';fc.globalAlpha=1;
- requestAnimationFrame(loop)}
-
+ bursts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.06;p.l-=.011;fc.globalAlpha=Math.max(0,p.l);fc.fillStyle='hsl('+p.h+',100%,50%)';fc.beginPath();fc.arc(p.x,p.y,2.6,0,TAU);fc.fill()});
+ fc.globalAlpha=1;
+ if(bursts.length||performance.now()<endAt)requestAnimationFrame(loop);else{run2=false;fw.style.display='none'}}
+function celebrate(){fw.style.display='block';endAt=performance.now()+3200;
+ for(let i=0;i<7;i++)setTimeout(burst,i*420);
+ fanfare();
+ if(!run2){run2=true;requestAnimationFrame(loop)}}
+$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'เสียง: ปิด':'เสียง: เปิด'};
 </script>
 </body>
 </html>
