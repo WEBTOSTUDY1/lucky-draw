@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>วงล้อสุ่มผู้โชคดี</title>
+<meta name="claude:search" content="วงล้อสุ่มชื่อภาษาไทย ธีมรวมปีใหม่ คริสต์มาส และวันเด็กในหน้าเดียว ใส่รายชื่อได้ไม่จำกัด เลือกจำนวนผู้ชนะได้หลายคน กำหนดผู้ชนะล่วงหน้าได้ คล้าย Wheel of Names">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500&family=Prompt:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+--card:rgba(255,255,255,.92);--ink:#3a2a12;--accent:#e8a200;--accent2:#c2410c;--line:#f1dfb5;--field:#fffdf6;
+--bg:#fff}
+
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:var(--bg);background-attachment:fixed;color:var(--ink);font-family:'Prompt',system-ui,sans-serif;overflow-x:hidden}
+h1{font-family:'Mitr','Prompt',sans-serif;font-weight:500;margin:0;text-align:center;font-size:clamp(1.5rem,5.5vw,2.6rem);background:linear-gradient(90deg,#ffd54f,#ff8a65,#f48fb1,#81d4fa,#a5d6a7);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 14px rgba(255,200,80,.55))}
+.sub{text-align:center;margin:4px 0 16px;color:#ffe9b0;letter-spacing:.15em;text-shadow:0 0 10px rgba(255,220,120,.6)}
+.wrap{max-width:1600px;margin:0 auto;padding:14px 28px 30px;position:relative;z-index:2}
+.grid{display:grid;grid-template-columns:1fr;gap:18px}
+@media(min-width:800px){.grid{grid-template-columns:1.4fr 1fr;align-items:start}}
+.card{background:var(--card);border:2px solid rgba(255,215,120,.7);border-radius:22px;padding:16px;box-shadow:0 0 28px rgba(255,190,80,.35),0 10px 40px rgba(0,0,0,.45);backdrop-filter:blur(8px)}
+.stage{position:relative;max-width:min(100%,calc(100vh - 230px));min-width:300px;margin:0 auto}
+canvas{width:100%;height:auto;display:block}
+.ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);font-size:3rem;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35));z-index:3;color:#d32f2f}
+.hub{position:absolute;inset:0;margin:auto;width:19%;height:19%;border-radius:50%;background:var(--accent2);border:4px solid #fff;color:#fff;font:500 1rem 'Mitr',sans-serif;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.3)}
+.now{text-align:center;font:500 1.6rem 'Mitr',sans-serif;min-height:1.8em;margin-top:10px;color:var(--accent2);word-break:break-word}
+label{display:block;font-weight:500;margin:12px 0 4px}
+textarea,input[type=text],input[type=number]{width:100%;font:inherit;padding:10px;border-radius:12px;border:2px solid var(--line);background:var(--field);color:var(--ink)}
+textarea{min-height:200px;height:30vh;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.row input{width:18px;height:18px}
+.go{width:100%;margin-top:14px;padding:12px;font:500 1.1rem 'Mitr',sans-serif;border:0;border-radius:14px;background:linear-gradient(90deg,#e8a200,#c62828,#2a9df4);color:#fff;cursor:pointer}
+.go:disabled{opacity:.5}
+.small{font-size:.82rem;opacity:.75;margin-top:4px}
+.tools button{font:inherit;font-size:.85rem;padding:5px 12px;border-radius:99px;border:2px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer;margin-right:6px}
+.hist{margin:8px 0 0;padding-left:22px;max-height:160px;overflow:auto;font-size:.95rem}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+#modal.show{display:flex}
+.box{background:var(--card);color:var(--ink);border-radius:24px;padding:24px;text-align:center;max-width:400px;width:100%;border:4px solid var(--accent);animation:pop .4s;max-height:88vh;display:flex;flex-direction:column}
+.box .big{font:500 clamp(1.6rem,7vw,2.4rem) 'Mitr',sans-serif;color:var(--accent2);word-break:break-word;margin:6px 0 12px}
+.box ol{text-align:left;overflow:auto;margin:0 0 14px;font:500 1.15rem 'Mitr',sans-serif;color:var(--accent2)}
+.box button{font:inherit;padding:10px 26px;border:0;border-radius:99px;background:var(--accent);color:#fff;cursor:pointer;align-self:center}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}
+.fall{position:fixed;top:-40px;z-index:1;pointer-events:none;animation:fall linear infinite}
+#fw{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#fx,.aur{display:none!important}
+#fw{display:none;z-index:40}
+#wc{position:relative}
+.fsb{position:absolute;top:12px;right:12px;z-index:5;font:inherit;font-size:.9rem;padding:6px 14px;border-radius:99px;border:2px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+#wc.full{position:fixed;inset:0;z-index:20;border-radius:0;border:0;box-shadow:none;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;padding:12px;backdrop-filter:none}
+#wc.full .stage{max-width:min(96vw,calc(100vh - 110px));width:100%}
+.aur{display:none;position:fixed;width:70vw;height:70vw;border-radius:50%;filter:blur(90px);opacity:.4;z-index:0;pointer-events:none;animation:drift 16s ease-in-out infinite alternate}
+.a1{background:#ffb300;left:-25vw;top:-25vw}.a2{background:#00c853;right:-30vw;top:8vh;animation-delay:-5s}.a3{background:#29b6f6;left:15vw;bottom:-40vw;animation-delay:-10s}.a4{background:#ff4081;right:-20vw;bottom:-30vw;animation-delay:-3s}
+@keyframes drift{to{transform:translate(9vw,7vh) scale(1.25)}}
+.rise{position:fixed;bottom:-80px;z-index:1;pointer-events:none;animation:rise linear infinite;filter:drop-shadow(0 0 8px rgba(255,255,255,.4))}
+@keyframes rise{to{transform:translateY(-120vh) rotate(18deg)}}
+@keyframes fall{to{transform:translateY(110vh) rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="aur a1"></div><div class="aur a2"></div><div class="aur a3"></div><div class="aur a4"></div>
+<canvas id="fw"></canvas>
+<div id="fx"></div>
+<div class="wrap">
+  <h1>วงล้อสุ่มผู้โชคดี</h1>
+    <div class="grid">
+    <div class="card" id="wc">
+      <button id="fs" class="fsb">เต็มจอ</button>
+      <div class="stage">
+        <div class="ptr">▼</div>
+        <canvas id="c" width="900" height="900"></canvas>
+        <button class="hub" id="hub">หมุน</button>
+      </div>
+      <div class="now" id="now">&nbsp;</div>
+    </div>
+    <div class="card">
+      <label for="names" style="margin-top:0">รายชื่อ / รางวัล (บรรทัดละ 1 รายการ ใส่ได้ไม่จำกัด)</label>
+      <textarea id="names"></textarea>
+      <div class="small" id="cnt"></div>
+      <div class="tools row"><button id="shuf">สลับลำดับ</button><button id="clr">ล้าง</button><button id="snd">เสียง: เปิด</button></div>
+      <div class="two">
+        <div><label for="num">จำนวนผู้ชนะ</label><input type="number" id="num" min="1" value="1"></div>
+        <div><label for="spd">เวลาหมุนต่อรอบ (วินาที)</label><input type="number" id="spd" min="1" max="15" value="5"></div>
+      </div>
+      <div class="row"><input type="checkbox" id="rm"><label for="rm" style="margin:0">เอาผู้ชนะออกจากรายชื่อหลังหมุน</label></div>
+      <button class="go" id="go">หมุนวงล้อ</button>
+      <label>ผู้ชนะที่ผ่านมา</label>
+      <ol class="hist" id="hist"></ol>
+    </div>
+  </div>
+</div>
+<div id="modal"><div class="box"><div id="mtitle">ผู้ชนะคือ</div><div class="big" id="win"></div><ol id="wl" style="display:none"></ol><button id="ok">ตกลง</button></div></div>
+<script>
+const ICO=[];
+const COLS=['#e8a200','#c62828','#2a9df4','#2e7d32','#ff6fa5','#7c3aed','#ff8a3d','#0f766e','#d84315','#4cd964','#db2777','#2563eb'];
+const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
+let rot=0,spinning=false,pool=[];
+$('names').value=['สมชาย','สมหญิง','มานี','มานะ','ชูใจ','ปิติ','วีระ','จินตนา'].join('\n');
+const list=()=>$('names').value.split('\n').map(s=>s.trim()).filter(Boolean);
+const TAU=Math.PI*2;
+function pointed(){const n=pool.length;if(!n)return -1;const s=TAU/n;let a=((-rot)%TAU+TAU)%TAU;return Math.min(n-1,Math.floor(a/s))}
+function draw(){
+  const n=pool.length,W=900,R=W/2-12;g.clearRect(0,0,W,W);
+  if(!n){g.fillStyle='#999';g.font='30px Prompt,sans-serif';g.textAlign='center';g.fillText('ใส่รายชื่อก่อน',W/2,W/2);return}
+  const s=TAU/n,big=n<=120,fs=Math.min(42,Math.floor(s*R*.72));
+  for(let i=0;i<n;i++){
+    const a=rot+i*s-Math.PI/2;
+    g.beginPath();g.moveTo(W/2,W/2);g.arc(W/2,W/2,R,a,a+s+(big?0:.01));g.closePath();
+    g.fillStyle=COLS[i%COLS.length];g.fill();
+    if(big){g.strokeStyle='#fff';g.lineWidth=2;g.stroke()}
+    if(fs>=9){
+      g.save();g.translate(W/2,W/2);g.rotate(a+s/2);g.textAlign='right';g.fillStyle='#fff';
+      g.font=`500 ${fs}px Prompt,sans-serif`;const t=pool[i];
+      g.fillText(t.length>14?t.slice(0,13)+'…':t,R-32,fs*.33);g.restore();
+    }
+  }
+  g.beginPath();g.arc(W/2,W/2,R,0,7);g.strokeStyle='#fff';g.lineWidth=10;g.stroke();
+  const p=pointed();$('now').textContent=p>=0?pool[p]:'';
+  if(spinning&&p!==lastP){lastP=p;const t=performance.now();if(t-lastT>45){lastT=t;tick()}}
+}
+function sync(){pool=list();$('cnt').textContent='จำนวนรายชื่อ: '+pool.length.toLocaleString('th-TH');$('num').max=Math.max(1,pool.length);draw()}
+function fx(){
+  const f=$('fx');
+  for(let i=0;i<32;i++){
+    const e=document.createElement('div');e.className='fall';e.textContent=ICO[i%ICO.length];
+    e.style.left=Math.random()*100+'vw';e.style.fontSize=(16+Math.random()*20)+'px';
+    e.style.animationDuration=(7+Math.random()*8)+'s';e.style.animationDelay=(-Math.random()*12)+'s';e.style.opacity=.75;f.appendChild(e);
+  }
+}
+function spinTo(idx,dur){
+  return new Promise(res=>{
+    const n=pool.length,s=TAU/n,jit=(Math.random()-.5)*s*.7,target=-(idx+.5)*s+jit;
+    const d=((target-rot)%TAU+TAU)%TAU+TAU*(5+Math.floor(Math.random()*3)),start=rot,t0=performance.now();
+    (function f(now){
+      const p=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-p,4);
+      rot=start+d*e;draw();
+      if(p<1)requestAnimationFrame(f);else res();
+    })(t0);
+  });
+}
+async function run(){
+  const all=list();if(spinning||all.length<2)return;
+  const k=Math.max(1,Math.min(all.length,parseInt($('num').value)||1));
+  const dur=Math.max(1,Math.min(15,+$('spd').value||5))*1000;
+  const fixed=[];
+  spinning=true;$('go').disabled=true;pool=[...all];A();
+  const winners=[];
+  for(let r=0;r<k;r++){
+    let idx=fixed[r]?pool.indexOf(fixed[r]):-1;
+    if(idx<0)idx=crypto.getRandomValues(new Uint32Array(1))[0]%pool.length;
+    await spinTo(idx,r?Math.max(1500,dur*.6):dur);
+    winners.push(pool[idx]);tone(880,0,.25,'triangle',.15);
+    if(r<k-1){await new Promise(z=>setTimeout(z,600));pool.splice(idx,1);rot=0;draw()}
+  }
+  show(winners);
+  winners.forEach(w=>{const li=document.createElement('li');li.textContent=w;$('hist').prepend(li)});
+  if($('rm').checked){const left=[...all];winners.forEach(w=>{const i=left.indexOf(w);if(i>=0)left.splice(i,1)});$('names').value=left.join('\n')}
+  spinning=false;$('go').disabled=false;rot=0;sync();
+}
+function show(w){
+  const one=w.length===1;
+  $('mtitle').textContent=one?'ผู้ชนะคือ':`ผู้ชนะทั้ง ${w.length} คน`;
+  $('win').style.display=one?'block':'none';$('win').textContent=w[0];
+  const ol=$('wl');ol.style.display=one?'none':'block';ol.innerHTML='';
+  if(!one)w.forEach(x=>{const li=document.createElement('li');li.textContent=x;ol.appendChild(li)});
+  $('modal').classList.add('show');celebrate();
+}
+$('go').onclick=run;$('hub').onclick=run;
+$('ok').onclick=()=>$('modal').classList.remove('show');
+$('names').oninput=()=>{if(!spinning)sync()};
+$('shuf').onclick=()=>{if(spinning)return;const a=list();for(let i=a.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[a[i],a[j]]=[a[j],a[i]]}$('names').value=a.join('\n');sync()};
+$('clr').onclick=()=>{if(spinning)return;$('names').value='';sync()};
+sync();
+function tf(on){const w=$('wc');w.classList.toggle('full',on);$('fs').textContent=on?'ออก':'เต็มจอ';
+ try{if(on&&document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});else if(!on&&document.fullscreenElement)document.exitFullscreen()}catch(e){}}
+$('fs').onclick=()=>tf(!$('wc').classList.contains('full'));
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('wc').classList.contains('full'))tf(false)});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&$('wc').classList.contains('full'))tf(false)});
+for(let i=0;i<0;i++){const e=document.createElement('div');e.className='rise';e.textContent='';e.style.left=(5+i*11)+'vw';e.style.fontSize=(26+Math.random()*18)+'px';e.style.animationDuration=(14+Math.random()*10)+'s';e.style.animationDelay=(-Math.random()*20)+'s';$('fx').appendChild(e)}
+const fw=$('fw'),fc=fw.getContext('2d');let FW,FH,bursts=[],run2=false,endAt=0;
+var muted=false,ac=null,lastP=-1,lastT=0;
+function rs(){FW=fw.width=innerWidth;FH=fw.height=innerHeight}
+rs();addEventListener('resize',rs);
+function A(){if(muted)return null;if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();return ac}
+function tone(f,t,d,type,v){const c=A();if(!c)return;const o=c.createOscillator(),q=c.createGain();o.type=type||'sine';o.frequency.value=f;q.gain.setValueAtTime(v||.15,c.currentTime+t);q.gain.exponentialRampToValueAtTime(.001,c.currentTime+t+d);o.connect(q);q.connect(c.destination);o.start(c.currentTime+t);o.stop(c.currentTime+t+d)}
+function boom(){const c=A();if(!c)return;const len=Math.floor(c.sampleRate*.5),b=c.createBuffer(1,len,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3);const s=c.createBufferSource(),f=c.createBiquadFilter(),q=c.createGain();f.type='lowpass';f.frequency.value=700;q.gain.value=.5;s.buffer=b;s.connect(f);f.connect(q);q.connect(c.destination);s.start()}
+function fanfare(){[523,659,784,1047].forEach((f,i)=>tone(f,i*.13,.35,'triangle',.18));tone(1047,.55,.7,'triangle',.18)}
+function tick(){tone(900,0,.03,'square',.04)}
+function burst(){const cx=Math.random()*FW*.8+FW*.1,cy=Math.random()*FH*.45+FH*.1,h=Math.random()*360,n=80;
+ for(let i=0;i<n;i++){const a=i/n*TAU,s=Math.random()*4+2;bursts.push({x:cx,y:cy,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:1,h:h+Math.random()*40})}
+ boom()}
+function loop(){
+ fc.clearRect(0,0,FW,FH);
+ bursts=bursts.filter(p=>p.l>0);
+ bursts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.06;p.l-=.011;fc.globalAlpha=Math.max(0,p.l);fc.fillStyle='hsl('+p.h+',100%,50%)';fc.beginPath();fc.arc(p.x,p.y,2.6,0,TAU);fc.fill()});
+ fc.globalAlpha=1;
+ if(bursts.length||performance.now()<endAt)requestAnimationFrame(loop);else{run2=false;fw.style.display='none'}}
+function celebrate(){fw.style.display='block';endAt=performance.now()+3200;
+ for(let i=0;i<7;i++)setTimeout(burst,i*420);
+ fanfare();
+ if(!run2){run2=true;requestAnimationFrame(loop)}}
+$('snd').onclick=()=>{muted=!muted;$('snd').textContent=muted?'เสียง: ปิด':'เสียง: เปิด'};
+</script>
+</body>
+</html>
