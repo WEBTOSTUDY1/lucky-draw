@@ -81,17 +81,17 @@ textarea{min-height:200px;height:30vh;resize:vertical}
       <div class="small" id="cnt"></div>
       <div class="tools row"><button id="shuf">สลับลำดับ</button><button id="clr">ล้าง</button><button id="snd">เสียง: เปิด</button></div>
       <div class="two">
-        <div><label for="num">จำนวนผู้ชนะ</label><input type="number" id="num" min="1" value="1"></div>
+        <div><label for="num">จำนวนผู้โชคดี</label><input type="number" id="num" min="1" value="1"></div>
         <div><label for="spd">เวลาหมุนต่อรอบ (วินาที)</label><input type="number" id="spd" min="1" max="15" value="5"></div>
       </div>
       <div class="row"><input type="checkbox" id="rm"><label for="rm" style="margin:0">เอาผู้ชนะออกจากรายชื่อหลังหมุน</label></div>
       <button class="go" id="go">หมุนวงล้อ</button>
-      <label>ผู้ชนะที่ผ่านมา</label>
+      <label>ผู้โชคดีที่ผ่านมา</label>
       <ol class="hist" id="hist"></ol>
     </div>
   </div>
 </div>
-<div id="modal"><div class="box"><div id="mtitle">ผู้ชนะคือ</div><div class="big" id="win"></div><ol id="wl" style="display:none"></ol><button id="ok">ตกลง</button></div></div>
+<div id="modal"><div class="box"><div id="mtitle">ผู้โชคดีคือ</div><div class="big" id="win"></div><ol id="wl" style="display:none"></ol><button id="ok">ตกลง</button></div></div>
 <script>
 const ICO=[];
 const COLS=['#e8a200','#c62828','#2a9df4','#2e7d32','#ff6fa5','#7c3aed','#ff8a3d','#0f766e','#d84315','#4cd964','#db2777','#2563eb'];
